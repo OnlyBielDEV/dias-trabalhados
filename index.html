@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dias Trabalhados</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080b10;
+  --bg2: #0d1117;
+  --surface: #111620;
+  --surface2: #161d2c;
+  --surface3: #1c2536;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --text: #e8edf5;
+  --text2: #7a8ba0;
+  --text3: #3d4f63;
+  --gold: #f0c060;
+  --blue: #63b3ed;
+  --blue-dim: rgba(99,179,237,0.1);
+  --danger: #fc8181;
+  --sans: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(99,179,237,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(240,192,96,0.05) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+.page { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+header { margin-bottom: 2.5rem; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.logo { font-family: var(--mono); font-size: 0.72rem; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+.header-date { font-family: var(--mono); font-size: 0.72rem; color: var(--text3); }
+h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; color: var(--text); line-height: 1; }
+h1 span { color: var(--blue); }
+
+.summary { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 2rem; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.5rem;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.025) 0%, transparent 60%);
+  pointer-events: none;
+}
+.card.main { border-color: rgba(240,192,96,0.2); }
+.card.main::after {
+  content: ''; position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(240,192,96,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.card-label { font-size: 0.62rem; font-family: var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+.card-value { font-family: var(--mono); font-size: 1.9rem; font-weight: 500; line-height: 1; }
+.card.main .card-value { color: var(--gold); }
+.card.secondary .card-value { color: var(--text); font-size: 2.1rem; }
+.card-sub { font-size: 0.68rem; color: var(--text3); margin-top: 6px; font-family: var(--mono); }
+
+.form-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  position: relative; overflow: hidden;
+}
+.form-wrap::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 50%);
+  pointer-events: none;
+}
+.form-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.form-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--blue-dim); border: 1px solid rgba(99,179,237,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; color: var(--blue);
+}
+.form-title { font-size: 0.8rem; font-weight: 600; color: var(--text2); }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.field label { display: block; font-size: 0.62rem; font-family: var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.field input {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 0.875rem; font-family: var(--sans); color: var(--text);
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field input::placeholder { color: var(--text3); }
+.field input:focus {
+  border-color: rgba(99,179,237,0.4); background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(99,179,237,0.06);
+}
+
+.btn-add {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, #4a9fd4 0%, #63b3ed 60%, #76c0f0 100%);
+  color: #05080f; border: none; border-radius: var(--radius-sm);
+  font-size: 0.875rem; font-weight: 600; font-family: var(--sans);
+  cursor: pointer; letter-spacing: 0.02em;
+  transition: opacity 0.15s, transform 0.1s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(99,179,237,0.25);
+}
+.btn-add:hover { opacity: 0.92; box-shadow: 0 6px 28px rgba(99,179,237,0.35); }
+.btn-add:active { transform: scale(0.99); }
+
+.list-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem;
+}
+.list-head {
+  display: grid; grid-template-columns: 58px 1fr 96px 38px;
+  gap: 8px; padding: 11px 20px;
+  font-size: 0.6rem; font-family: var(--mono); color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.list-head span:nth-child(3) { text-align: right; }
+
+.entry {
+  display: grid; grid-template-columns: 58px 1fr 96px 38px;
+  gap: 8px; align-items: center; padding: 13px 20px;
+  border-bottom: 1px solid var(--border); transition: background 0.15s;
+  animation: slideIn 0.22s cubic-bezier(0.22,1,0.36,1);
+}
+.entry:last-child { border-bottom: none; }
+.entry:hover { background: var(--surface2); }
+@keyframes slideIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+
+.entry-date { font-family: var(--mono); font-size: 0.78rem; color: var(--text2); }
+.emp-tag {
+  display: inline-flex; align-items: center;
+  font-size: 0.67rem; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px; letter-spacing: 0.04em; font-family: var(--mono);
+  border: 1px solid transparent;
+}
+.entry-obs { font-size: 0.72rem; color: var(--text3); margin-top: 4px; }
+.entry-valor { font-family: var(--mono); font-size: 0.82rem; font-weight: 500; text-align: right; color: var(--text); }
+.btn-del {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; transition: color 0.15s, background 0.15s; margin-left: auto;
+}
+.btn-del:hover { color: var(--danger); background: rgba(252,129,129,0.08); }
+
+.empty { padding: 2.5rem; text-align: center; color: var(--text3); font-size: 0.78rem; font-family: var(--mono); }
+
+.by-empresa { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.section-head { padding: 11px 20px; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.6rem; font-family: var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; }
+.emp-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 20px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.emp-row:last-child { border-bottom: none; }
+.emp-row:hover { background: var(--surface2); }
+.emp-row-left { display: flex; align-items: center; gap: 10px; }
+.emp-dias { font-size: 0.7rem; color: var(--text3); font-family: var(--mono); }
+.emp-bar-wrap { width: 60px; height: 3px; background: var(--border2); border-radius: 99px; overflow: hidden; }
+.emp-bar { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+.emp-total { font-family: var(--mono); font-size: 0.82rem; font-weight: 500; color: var(--text); }
+
+footer { margin-top: 2.5rem; text-align: center; font-size: 0.63rem; color: var(--text3); font-family: var(--mono); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="header-top">
+      <span class="logo">controle financeiro</span>
+      <span class="header-date" id="hdate"></span>
+    </div>
+    <h1>dias <span>trabalhados</span></h1>
+  </header>
+
+  <div class="summary">
+    <div class="card main">
+      <div class="card-label">total a receber</div>
+      <div class="card-value" id="total-val">R$ 0</div>
+      <div class="card-sub" id="total-sub">nenhum registro ainda</div>
+    </div>
+    <div class="card secondary">
+      <div class="card-label">dias</div>
+      <div class="card-value" id="total-dias">0</div>
+      <div class="card-sub" id="media-sub">média: —</div>
+    </div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-header">
+      <div class="form-icon">＋</div>
+      <div class="form-title">Novo registro</div>
+    </div>
+    <div class="fields">
+      <div class="field"><label>Data</label><input id="inp-data" type="text" placeholder="ex: 10/5" /></div>
+      <div class="field"><label>Empresa</label><input id="inp-empresa" type="text" placeholder="ex: Shopee" /></div>
+      <div class="field"><label>Observação</label><input id="inp-obs" type="text" placeholder="ex: sábado, 2 viagens..." /></div>
+      <div class="field"><label>Valor (R$)</label><input id="inp-valor" type="number" placeholder="0" min="0" /></div>
+    </div>
+    <button class="btn-add" onclick="addEntry()">Adicionar dia</button>
+  </div>
+
+  <div class="list-wrap">
+    <div class="list-head">
+      <span>Data</span><span>Empresa / obs</span><span>Valor</span><span></span>
+    </div>
+    <div id="list"><div class="empty">// nenhum dia registrado ainda</div></div>
+  </div>
+
+  <div class="by-empresa" id="by-empresa" style="display:none; margin-top:1rem;">
+    <div class="section-head">por empresa</div>
+    <div id="emp-list"></div>
+  </div>
+
+  <footer>dados salvos localmente no navegador · dias_trabalhados v2</footer>
+</div>
+
+<script>
+const PALETTES = [
+  {bg:'rgba(240,192,96,0.1)',border:'rgba(240,192,96,0.25)',txt:'#f0c060',bar:'#f0c060'},
+  {bg:'rgba(99,179,237,0.1)',border:'rgba(99,179,237,0.25)',txt:'#63b3ed',bar:'#63b3ed'},
+  {bg:'rgba(104,211,145,0.1)',border:'rgba(104,211,145,0.25)',txt:'#68d391',bar:'#68d391'},
+  {bg:'rgba(183,148,246,0.1)',border:'rgba(183,148,246,0.25)',txt:'#b794f6',bar:'#b794f6'},
+  {bg:'rgba(252,129,129,0.1)',border:'rgba(252,129,129,0.25)',txt:'#fc8181',bar:'#fc8181'},
+  {bg:'rgba(246,173,85,0.1)',border:'rgba(246,173,85,0.25)',txt:'#f6ad55',bar:'#f6ad55'},
+  {bg:'rgba(79,209,197,0.1)',border:'rgba(79,209,197,0.25)',txt:'#4fd1c5',bar:'#4fd1c5'},
+];
+const cmap={};let cidx=0;
+function getP(name){const k=name.toLowerCase().trim();if(!cmap[k]){cmap[k]=PALETTES[cidx%PALETTES.length];cidx++;}return cmap[k];}
+
+let entries=[];
+try{const s=localStorage.getItem('dt2_entries');if(s)entries=JSON.parse(s);}catch(e){}
+try{const c=localStorage.getItem('dt2_colors');if(c){const p=JSON.parse(c);Object.assign(cmap,p.m||{});cidx=p.i||0;}}catch(e){}
+
+function save(){try{localStorage.setItem('dt2_entries',JSON.stringify(entries));localStorage.setItem('dt2_colors',JSON.stringify({m:cmap,i:cidx}));}catch(e){}}
+
+function addEntry(){
+  const data=document.getElementById('inp-data').value.trim();
+  const empresa=document.getElementById('inp-empresa').value.trim();
+  const obs=document.getElementById('inp-obs').value.trim();
+  const valor=parseFloat(document.getElementById('inp-valor').value)||0;
+  if(!data||!empresa){alert('preencha data e empresa');return;}
+  entries.unshift({data,empresa,obs,valor,id:Date.now()});
+  save();render();
+  ['inp-data','inp-empresa','inp-obs','inp-valor'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('inp-data').focus();
+}
+
+function delEntry(id){
+  if(!confirm('remover este registro?'))return;
+  entries=entries.filter(e=>e.id!==id);save();render();
+}
+
+function fmt(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0});}
+
+function render(){
+  const now=new Date();
+  document.getElementById('hdate').textContent=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const total=entries.reduce((s,e)=>s+e.valor,0);
+  const dias=entries.length;
+  document.getElementById('total-val').textContent=fmt(total);
+  document.getElementById('total-dias').textContent=dias;
+  document.getElementById('total-sub').textContent=dias?`em ${dias} dia${dias>1?'s':''}`:'nenhum registro ainda';
+  document.getElementById('media-sub').textContent=dias?`média: ${fmt(Math.round(total/dias))}`:'média: —';
+
+  const list=document.getElementById('list');
+  if(!entries.length){list.innerHTML='<div class="empty">// nenhum dia registrado ainda</div>';document.getElementById('by-empresa').style.display='none';return;}
+
+  list.innerHTML=entries.map(e=>{
+    const p=getP(e.empresa);
+    return `<div class="entry">
+      <span class="entry-date">${e.data}</span>
+      <span>
+        <span class="emp-tag" style="background:${p.bg};color:${p.txt};border-color:${p.border}">${e.empresa}</span>
+        ${e.obs?`<div class="entry-obs">${e.obs}</div>`:''}
+      </span>
+      <span class="entry-valor">${e.valor?fmt(e.valor):'—'}</span>
+      <button class="btn-del" onclick="delEntry(${e.id})" title="remover">✕</button>
+    </div>`;
+  }).join('');
+
+  const emp={};
+  entries.forEach(e=>{if(!emp[e.empresa])emp[e.empresa]={total:0,dias:0};emp[e.empresa].total+=e.valor;emp[e.empresa].dias++;});
+  const sorted=Object.entries(emp).sort((a,b)=>b[1].total-a[1].total);
+  const maxT=sorted[0][1].total||1;
+  document.getElementById('by-empresa').style.display='block';
+  document.getElementById('emp-list').innerHTML=sorted.map(([name,d])=>{
+    const p=getP(name);
+    const pct=Math.round((d.total/maxT)*100);
+    return `<div class="emp-row">
+      <div class="emp-row-left">
+        <span class="emp-tag" style="background:${p.bg};color:${p.txt};border-color:${p.border}">${name}</span>
+        <span class="emp-dias">${d.dias}d</span>
+        <div class="emp-bar-wrap"><div class="emp-bar" style="width:${pct}%;background:${p.bar}"></div></div>
+      </div>
+      <span class="emp-total">${fmt(d.total)}</span>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('inp-valor').addEventListener('keydown',e=>{if(e.key==='Enter')addEntry();});
+render();
+</script>
+</body>
+</html>
