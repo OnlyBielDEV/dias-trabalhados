@@ -369,8 +369,8 @@ function render(entries) {
     return;
   }
 
-  // Ordena por mês primeiro, depois por dia
-  const sorted = [...entries].sort((a,b) => parseDate(a.data) - parseDate(b.data));
+  // Ordena do mais recente para o mais antigo
+  const sorted = [...entries].sort((a,b) => parseDate(b.data) - parseDate(a.data));
 
   list.innerHTML = sorted.map(e => {
     const p = getP(e.empresa);
